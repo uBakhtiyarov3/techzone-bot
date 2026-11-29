@@ -530,3 +530,49 @@ textarea.input { height: auto; min-height: 92px; padding: 14px 16px; resize: non
 .cat.has-pic img { grid-row: span 2; width: 52px; height: 52px; object-fit: contain; border-radius: 12px; background: var(--tile); }
 .cat.has-pic b { align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cat.has-pic small { align-self: start; }
+
+/* ============ kunduzgi (yorug') rejim ============
+   <html data-theme="light"> — Telegram mavzusiga qarab avtomatik yoki bosh sahifadagi ☀️/🌙 tugmasi bilan. */
+:root[data-theme="light"] {
+  --bg: #f4f4f6;
+  --bg-2: #ffffff;
+  --text: #111114;
+  --muted: #5e5e68;
+  --dim: #8c8c96;
+  --line: rgba(0, 0, 0, .09);
+  --glass: linear-gradient(140deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .78) 55%, rgba(255, 255, 255, .88));
+  --glass-solid: rgba(255, 255, 255, .86);
+  --edge: rgba(0, 0, 0, .08);
+  --tile: #f0f0f3;
+  color-scheme: light;
+}
+:root[data-theme="light"] body { background: var(--bg); color: var(--text); }
+:root[data-theme="light"] .g3 { background: radial-gradient(circle, rgba(var(--brand-rgb), .08), transparent 70%); }
+:root[data-theme="light"] .grain { opacity: 0; }
+:root[data-theme="light"] .glass { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 30px -16px rgba(20, 20, 40, .25); }
+:root[data-theme="light"] .glass::before { opacity: .35; }
+/* oq-ustida-oq bo'lib qoladigan "faol" elementlar — teskari (qora) */
+:root[data-theme="light"] .lang button.on, :root[data-theme="light"] .chip.on, :root[data-theme="light"] .opt-v.on,
+:root[data-theme="light"] .seg button.on, :root[data-theme="light"] .btn-white, :root[data-theme="light"] .card .add,
+:root[data-theme="light"] .badge { background: #111114; color: #fff; border-color: #111114; }
+:root[data-theme="light"] .hero .cta { background: #111114; color: #fff; }
+:root[data-theme="light"] .badge-s.new { border-color: #e2e2e6; }
+:root[data-theme="light"] .hero-dots i, :root[data-theme="light"] .sheet .grab { background: rgba(0, 0, 0, .18); }
+:root[data-theme="light"] .input, :root[data-theme="light"] .pill-soon, :root[data-theme="light"] .st,
+:root[data-theme="light"] .msg.them, :root[data-theme="light"] .ao-bar { background: rgba(0, 0, 0, .05); }
+:root[data-theme="light"] .input:focus { background: #fff; }
+:root[data-theme="light"] .dock, :root[data-theme="light"] .buybar, :root[data-theme="light"] .pd-top .icon-btn,
+:root[data-theme="light"] .cmp-fab { background: rgba(255, 255, 255, .92); box-shadow: 0 12px 34px -14px rgba(20, 20, 40, .35); }
+:root[data-theme="light"] .dock button.active { color: var(--text); }
+:root[data-theme="light"] .dock button.active::after { background: var(--brand); box-shadow: none; }
+:root[data-theme="light"] .badge.dot { border-color: #fff; }
+:root[data-theme="light"] .cmp tr.diff td:not(:first-child) { color: var(--text); }
+:root[data-theme="light"] .sk { background: linear-gradient(90deg, rgba(0, 0, 0, .05), rgba(0, 0, 0, .09), rgba(0, 0, 0, .05)); background-size: 200% 100%; }
+:root[data-theme="light"] .upload { border-color: rgba(0, 0, 0, .2); }
+:root[data-theme="light"] .pd-price b, :root[data-theme="light"] .price-b {
+  background: linear-gradient(180deg, #111114 30%, #3a3a42); -webkit-background-clip: text; background-clip: text; }
+:root[data-theme="light"] .card::before, :root[data-theme="light"] .card-box::before { opacity: 0; }
+:root[data-theme="light"] .toast { background: #111114; color: #fff; }
+.theme-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; margin-right: 8px; color: var(--text); }
+.theme-btn svg { width: 19px; height: 19px; }
+:root[data-theme="light"] .brandbar .logo { background: #111114; padding: 6px 10px; border-radius: 12px; box-sizing: content-box; }

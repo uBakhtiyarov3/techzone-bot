@@ -237,6 +237,7 @@
     view.innerHTML = `
       <div class="brandbar">${b.logo ? `<img class="logo" src="${esc(img(b.logo))}" alt="${esc(b.name)}">` : `<h1>${esc(b.name)}</h1>`}
         <span class="spacer"></span>
+        <button class="theme-btn glass" id="theme-btn" aria-label="Kunduzgi / tungi rejim">${ico(currentTheme() === "light" ? "moon" : "sun")}</button>
         <div class="lang glass"><button data-lang="uz" class="${S.lang === "uz" ? "on" : ""}">UZ</button><button data-lang="ru" class="${S.lang === "ru" ? "on" : ""}">RU</button></div></div>
       <div class="hello"><h2>${esc(greet())}${S.boot.user.first_name ? ", " + esc(S.boot.user.first_name) : ""} 👋</h2><p>${T("hiSub")}</p></div>
       <label class="search glass">${ico("search")}<input id="home-q" type="search" placeholder="${esc(T("search"))}" autocomplete="off"></label>
@@ -261,6 +262,7 @@
       ${rail("✨ " + T("newArrivals"), topProducts("new"), "#catalog")}
       ${S.boot.settings.phone ? `<p class="center muted" style="margin-top:22px;font-size:13px">${T("questions")}: <a href="tel:${esc(S.boot.settings.phone.replace(/\s/g, ""))}">${esc(S.boot.settings.phone)}</a></p>` : ""}`;
     drawActiveOrder();
+    document.getElementById("theme-btn").addEventListener("click", toggleTheme);
     const q = document.getElementById("home-q");
     q.addEventListener("keydown", (e) => { if (e.key === "Enter" && q.value.trim()) { S.f.q = q.value.trim(); go("#catalog"); } });
     q.addEventListener("input", () => { if (q.value.trim().length >= 2) { S.f.q = q.value.trim(); go("#catalog"); } });
@@ -903,10 +905,37 @@
   }
   async function refreshBoot() { try { await boot(); } catch (e) { /* keyingi safar */ } }
 
+  // ---------------- kunduzgi / tungi rejim ----------------
+  // tanlov: auto (Telegram mavzusiga qarab) | light | dark — qurilmada saqlanadi
+  const themePref = () => store.get("theme") || "auto";
+  function currentTheme() {
+    const p = themePref();
+    if (p !== "auto") return p;
+    if (tg && tg.colorScheme) return tg.colorScheme === "light" ? "light" : "dark";
+    return window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  function applyTheme() {
+    const theme = currentTheme();
+    document.documentElement.dataset.theme = theme;
+    const bg = theme === "light" ? "#f4f4f6" : "#0a0a0b";
+    if (tg) {
+      try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); tg.setBottomBarColor && tg.setBottomBarColor(bg); } catch (e) { /* eski klient */ }
+    }
+    const btn = document.getElementById("theme-btn");
+    if (btn) btn.innerHTML = ico(theme === "light" ? "moon" : "sun");
+  }
+  function toggleTheme() {
+    store.set("theme", currentTheme() === "light" ? "dark" : "light");
+    haptic("sel");
+    applyTheme();
+  }
+  applyTheme();
+
   async function start() {
     if (tg) {
       tg.ready(); tg.expand();
-      try { tg.setHeaderColor("#0a0a0b"); tg.setBackgroundColor("#0a0a0b"); tg.setBottomBarColor && tg.setBottomBarColor("#0a0a0b"); } catch (e) { /* eski klient */ }
+      applyTheme();
+      try { tg.onEvent("themeChanged", () => { if (themePref() === "auto") applyTheme(); }); } catch (e) { /* eski klient */ }
       try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) { /* eski klient */ }
       tg.BackButton && tg.BackButton.onClick(back);
     }
