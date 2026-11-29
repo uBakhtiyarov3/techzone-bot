@@ -284,3 +284,8 @@ tr.dirty td { background: rgba(255, 181, 71, .06); }
 .setup-row.done .tick { background: var(--green); border-color: var(--green); color: #000; }
 .gsearch { max-width: 340px; margin-left: auto; margin-right: 10px; }
 @media (max-width: 760px) { .gsearch { display: none; } }
+
+/* UZ / RU til tugmasi */
+.lang-sw { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); margin-right: 8px; flex-shrink: 0; }
+.lang-sw button { border: 0; background: none; color: inherit; font: 600 12px/1 inherit; padding: 6px 9px; border-radius: 999px; cursor: pointer; opacity: .65; }
+.lang-sw button.on { background: #fff; color: #111; opacity: 1; }

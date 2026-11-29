@@ -572,5 +572,6 @@ def create_app(bot: Bot | None) -> web.Application:
     r.add_get("/admin/", admin_file("index.html"))
     r.add_get("/admin/admin.js", admin_file("admin.js"))
     r.add_get("/admin/admin.css", admin_file("admin.css"))
+    r.add_get("/admin/i18n_ru.js", admin_file("i18n_ru.js"))
     admin_api.setup(app)
     return app

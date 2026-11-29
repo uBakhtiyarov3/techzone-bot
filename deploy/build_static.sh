@@ -25,7 +25,7 @@ rm -rf dist && mkdir -p "$OUT/admin"
 sed "s/{{v}}/$V/g" webapp/index.html > "$OUT/index.html"
 cp webapp/app.js webapp/style.css "$OUT/"
 sed "s/{{v}}/$V/g" webapp/admin/index.html > "$OUT/admin/index.html"
-cp webapp/admin/admin.js webapp/admin/admin.css "$OUT/admin/"
+cp webapp/admin/admin.js webapp/admin/admin.css webapp/admin/i18n_ru.js "$OUT/admin/"
 cp -r webapp/brand "$OUT/brand"
 printf 'window.SHOP_CONFIG = { api: "%s" };\n' "$API" > "$OUT/config.js"
 
