@@ -62,6 +62,7 @@ def public_settings(s: dict) -> dict:
         "schedule": hours.schedule_summary(s),
         "schedule_ru": hours.schedule_summary(s, "ru"),
         "delivery_enabled": s.get("delivery_enabled", "1") == "1",
+        "delivery_on_receipt": s.get("delivery_on_receipt", "1") == "1",
         "pickup_enabled": s.get("pickup_enabled", "1") == "1",
         "card_enabled": s.get("card_enabled", "0") == "1" and bool((s.get("card_number") or "").strip()),
         "shop_address": s.get("shop_address") or "",

@@ -79,6 +79,9 @@ async def test_cart_endpoint(client):
 
 
 async def test_quote_regions(client):
+    from app import regions
+    await db.set_setting("delivery_on_receipt", "0")
+    regions.ON_RECEIPT = False  # bu test pullik yetkazishni tekshiradi
     v = await variant_of("Redmi Note 13 Pro", "Qora", "256 GB")
     body = {"items": [{"variant_id": v["id"], "qty": 1}], "order_type": "delivery", "region_id": 3}
     q = (await (await client.post("/api/quote", headers=H(), json=body)).json())["quote"]
@@ -169,6 +172,9 @@ async def test_closed_mode_and_after_hours(client):
 
 
 async def test_promo_codes(client):
+    from app import regions
+    await db.set_setting("delivery_on_receipt", "0")
+    regions.ON_RECEIPT = False  # bu test pullik yetkazishni tekshiradi
     v = await variant_of("AirPods Pro 2")
     await db.add_promo(code="TECH10", kind="percent", value=10, max_discount=200_000, min_order=1_000_000)
     await db.add_promo(code="FREESHIP", kind="free_delivery", value=0)
@@ -218,3 +224,16 @@ def test_normalize_phone():
     assert normalize_phone("+998 90 123-45-67") == "+998901234567"
     assert normalize_phone("901234567") == "+998901234567"
     assert normalize_phone("12345") is None
+
+
+
+async def test_delivery_paid_on_receipt(client):
+    """Standart rejim: yetkazish narxi buyurtmaga qo'shilmaydi — mijoz BTS/taksiga o'zi to'laydi."""
+    from app import regions
+    assert regions.ON_RECEIPT
+    v = await variant_of("AirPods Pro 2")
+    boot = await (await client.get("/api/bootstrap", headers=H(95))).json()
+    assert boot["settings"]["delivery_on_receipt"] is True
+    q = (await (await client.post("/api/quote", headers=H(95), json={
+        "items": [{"variant_id": v["id"], "qty": 1}], "order_type": "delivery", "region_id": 11})).json())["quote"]
+    assert q["delivery_fee"] == 0 and q["total"] == q["subtotal"]

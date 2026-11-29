@@ -83,6 +83,12 @@ def item_title(it: dict) -> str:
     return it["name"] + (f" ({it['variant']})" if it.get("variant") else "")
 
 
+def fee_label(fee: int) -> str:
+    from .regions import fee_label as _fl
+
+    return _fl(fee)
+
+
 def format_order(order: dict, items: list[dict], for_staff: bool = True) -> str:
     otype = order.get("order_type") or "delivery"
     lines = [
@@ -101,7 +107,7 @@ def format_order(order: dict, items: list[dict], for_staff: bool = True) -> str:
         lines.append(f"🎁 Promo-kod {h(order['promo_code'])}: bepul yetkazish")
     if otype == "delivery":
         lines.append(f"Yetkazish ({h(order.get('region_name') or '')}): "
-                     f"{money(order['delivery_fee']) if order['delivery_fee'] else 'bepul'}")
+                     f"{fee_label(order['delivery_fee'])}")
     lines.append(f"<b>Jami: {money(order['total'])}</b>")
     lines.append(f"To'lov: {payment_text(order)}")
     lines.append("")

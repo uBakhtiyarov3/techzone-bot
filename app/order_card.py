@@ -20,6 +20,7 @@ from aiogram.types import (
     RichTextPhoneNumber,
 )
 
+from . import regions
 from .utils import TYPE_LABELS, payment_text, format_order, item_title, money, phone_fmt, status_label
 
 log = logging.getLogger(__name__)
@@ -54,7 +55,7 @@ def rich_order(order: dict, items: list[dict], header: str = "") -> InputRichMes
     elif order.get("promo_code"):
         rows.append(_sum_row(f"🎁 Promo {order['promo_code']}", "bepul yetkazish"))
     if otype == "delivery":
-        rows.append(_sum_row("Yetkazish", money(order["delivery_fee"]) if order["delivery_fee"] else "bepul"))
+        rows.append(_sum_row("Yetkazish", regions.fee_label(order["delivery_fee"])))
     rows.append(_sum_row("JAMI", money(order["total"]), bold=True))
     blocks.append(InputRichBlockTable(cells=rows, is_bordered=True, is_striped=True, is_compact=True))
 

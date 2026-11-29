@@ -442,7 +442,7 @@
               <tr><td colspan="3" class="it-serial"><input class="small" data-serial="${it.id}" placeholder="IMEI / seriya raqami" value="${esc(it.serial)}"></td></tr>`).join("")}
             <tr><td colspan="2">Mahsulotlar</td><td class="right">${money(o.subtotal)}</td></tr>
             ${o.discount ? `<tr><td colspan="2">🎁 ${esc(o.promo_code)}</td><td class="right">−${money(o.discount)}</td></tr>` : ""}
-            ${!isPickup ? `<tr><td colspan="2">Yetkazish (${esc(o.region_name)})</td><td class="right">${o.delivery_fee ? money(o.delivery_fee) : "bepul"}</td></tr>` : ""}
+            ${!isPickup ? `<tr><td colspan="2">Yetkazish (${esc(o.region_name)})</td><td class="right">${o.delivery_fee ? money(o.delivery_fee) : o.order_type === "delivery" ? "BTS/taksi — mijoz to'laydi" : "bepul"}</td></tr>` : ""}
             <tr><td colspan="2"><b>JAMI</b></td><td class="right"><b>${money(o.total)}</b></td></tr></table>
             <div class="btn-row" style="margin-top:10px"><button class="btn sm" id="od-serial">💾 IMEI ni saqlash</button><span class="muted small">Kafolat kartasida mijozga ko'rinadi</span></div></div>
           <div class="card glass"><h3>💬 Chat</h3>
@@ -1186,6 +1186,8 @@
               <label class="f"><span>"Oz qoldi" chegarasi, dona</span><input type="number" id="s-low" min="0" value="${s.low_stock}"></label>
               <label class="f"><span>Qaytarish muddati, kun</span><input type="number" id="s-ret" min="0" max="365" value="${s.return_days}"><div class="hint">0 — qaytarish o'chirilgan</div></label></div>
             <div class="hint">Yetkazish narxlari va muddatlari — <a href="#regions">Yetkazish hududlari</a> bo'limida.</div>
+            <label class="switch" style="margin-top:14px"><input type="checkbox" id="s-cod" ${s.delivery_on_receipt ? "checked" : ""}><i></i>Yetkazish narxini mijoz o'zi to'laydi (BTS / taksi)</label>
+            <div class="hint">Yoqilganda buyurtmaga yetkazish narxi qo'shilmaydi; mijozga «BTS/taksi — olganda o'zingiz to'laysiz» deb ko'rsatiladi. Hududlar faqat muddat uchun qoladi.</div>
             <label class="switch" style="margin-top:14px"><input type="checkbox" id="s-live" ${s.live_tracker ? "checked" : ""}><i></i>Jonli buyurtma kuzatuvchisi (beta)</label>
             <div class="hint">Telegram'ning yangi widgetlari (Bot API 10.4): buyurtma holati bitta xabarda o'zi yangilanib turadi. Mijozning Telegram ilovasi yangi bo'lishi kerak; ishlamasa bot odatdagi rasm-kartani yuboradi.</div></div>
           <div class="card glass"><h3>💳 Karta orqali to'lov</h3>
@@ -1237,6 +1239,7 @@
         delivery_enabled: $("#s-deliv", root).checked, pickup_enabled: $("#s-pick", root).checked,
         min_order: +v("#s-min") || 0, low_stock: +v("#s-low") || 0, return_days: +v("#s-ret") || 0,
         live_tracker: $("#s-live", root).checked,
+        delivery_on_receipt: $("#s-cod", root).checked,
         card_enabled: $("#s-card-on", root).checked, card_number: v("#s-card-num").trim(),
         card_holder: v("#s-card-holder").trim(), card_bank: v("#s-card-bank").trim(),
       };

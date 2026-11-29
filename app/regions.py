@@ -39,7 +39,22 @@ def eta_text(r: dict, lang: str) -> str:
     return f"{span} kun" if lang == "uz" else f"{span} дн."
 
 
+# 1 — yetkazishni mijoz o'zi to'laydi (BTS / taksi). Sozlamadan yuklanadi (db.init_db, panelda saqlanganda).
+ON_RECEIPT = True
+
+
+def fee_label(fee: int, lang: str = "uz") -> str:
+    """Yetkazish narxi matni: summa, «bepul» yoki «qabul qilganda o'zingiz to'laysiz»."""
+    from .i18n import money_l, t
+
+    if fee:
+        return money_l(fee, lang)
+    return t("delivery_cod", lang) if ON_RECEIPT else t("free", lang)
+
+
 def delivery_fee(r: dict, subtotal: int) -> int:
+    if ON_RECEIPT:
+        return 0
     if r["free_from"] and subtotal >= r["free_from"]:
         return 0
     return int(r["fee"])

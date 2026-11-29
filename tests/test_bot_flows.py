@@ -139,6 +139,9 @@ async def test_rich_fallback_to_plain(env):
 
 
 async def test_catalog_product_cart_checkout(env):
+    from app import regions
+    await db.set_setting("delivery_on_receipt", "0")
+    regions.ON_RECEIPT = False  # bu test pullik yetkazishni tekshiradi
     bot, dp, s = env
     await setup_people(bot, dp)
     v = await variant_of("iPhone 15", "Qora", "128 GB")
@@ -193,6 +196,9 @@ async def test_catalog_product_cart_checkout(env):
 
 
 async def test_staff_lifecycle_photo_chat_imei(env):
+    from app import regions
+    await db.set_setting("delivery_on_receipt", "0")
+    regions.ON_RECEIPT = False  # bu test pullik yetkazishni tekshiradi
     bot, dp, s = env
     await setup_people(bot, dp)
     v = await variant_of("AirPods Pro 2")

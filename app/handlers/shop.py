@@ -697,9 +697,13 @@ async def _regions_table(lang: str, subtotal: int) -> Rich:
     rows = []
     for r in await regions.get_regions(only_active=True):
         fee = regions.delivery_fee(r, subtotal)
-        rows.append([h(regions.region_name(r, lang)), money_l(fee, lang) if fee else t("free", lang),
-                     regions.eta_text(r, lang)])
-    return Rich().p(t("ask_region", lang)).table(rows, align=["left", "right", "center"])
+        row = [h(regions.region_name(r, lang))] + ([] if regions.ON_RECEIPT else [regions.fee_label(fee, lang)])
+        rows.append(row + [regions.eta_text(r, lang)])
+    view = Rich().p(t("ask_region", lang)).table(rows, align=["left", "center"] if regions.ON_RECEIPT else
+                                                 ["left", "right", "center"])
+    if regions.ON_RECEIPT:
+        view.footer("🚚 " + t("delivery_cod", lang))
+    return view
 
 
 @router.message(Checkout.phone)
@@ -732,7 +736,7 @@ async def checkout_region(call: CallbackQuery, state: FSMContext) -> None:
     fee = regions.delivery_fee(region, subtotal)
     await state.update_data(region_id=region["id"])
     await call.message.edit_text("🗺 " + t("region_line", lang, name=h(regions.region_name(region, lang)),
-                                          fee=money_l(fee, lang) if fee else t("free", lang),
+                                          fee=regions.fee_label(fee, lang),
                                           eta=regions.eta_text(region, lang)) + " ✅")
     await call.answer()
     data = await state.get_data()
@@ -857,7 +861,7 @@ async def pay_cash(call: CallbackQuery, state: FSMContext) -> None:
         disc = f"−{money_l(q['discount'], lang)}" if q["discount"] else h(q["promo_label"])
         totals.append((f"🎁 {t('discount', lang)} ({h(q['promo_code'])})", disc))
     if otype == "delivery":
-        totals.append((t("delivery", lang), money_l(q["delivery_fee"], lang) if q["delivery_fee"] else t("free", lang)))
+        totals.append((t("delivery", lang), regions.fee_label(q["delivery_fee"], lang)))
     totals.append((f"<b>{t('total', lang)}</b>", f"<b>{money_l(q['total'], lang)}</b>"))
     _items_table(view, lines, lang, totals)
     info = [[t("payment", lang), t("pay_card" if data.get("payment_method") == "card" else "pay_cash", lang)],
@@ -998,8 +1002,7 @@ async def order_detail_view(order: dict, lang: str) -> tuple[Rich, InlineKeyboar
     if order.get("discount"):
         totals.append((f"🎁 {t('discount', lang)} ({h(order['promo_code'])})", f"−{money_l(order['discount'], lang)}"))
     if otype == "delivery":
-        fee = order["delivery_fee"]
-        totals.append((t("delivery", lang), money_l(fee, lang) if fee else t("free", lang)))
+        totals.append((t("delivery", lang), regions.fee_label(order["delivery_fee"], lang)))
     totals.append((f"<b>{t('total', lang)}</b>", f"<b>{money_l(order['total'], lang)}</b>"))
     _items_table(view, lines, lang, totals)
     if otype == "delivery":

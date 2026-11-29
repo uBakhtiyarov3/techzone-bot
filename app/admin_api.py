@@ -883,6 +883,7 @@ async def _settings_payload() -> web.Response:
         "delivery_enabled": raw.get("delivery_enabled", "1") == "1",
         "pickup_enabled": raw.get("pickup_enabled", "1") == "1",
         "live_tracker": raw.get("live_tracker", "0") == "1",
+        "delivery_on_receipt": raw.get("delivery_on_receipt", "1") == "1",
         "card_enabled": raw.get("card_enabled", "0") == "1",
         "card_number": raw.get("card_number") or "",
         "card_holder": raw.get("card_holder") or "",
@@ -933,6 +934,9 @@ async def settings_save(request: web.Request) -> web.Response:
     for key, limit in (("card_holder", 60), ("card_bank", 40)):
         if key in data:
             updates[key] = _str(data, key, limit)
+    if "delivery_on_receipt" in data:
+        updates["delivery_on_receipt"] = "1" if data["delivery_on_receipt"] else "0"
+        regions.ON_RECEIPT = bool(data["delivery_on_receipt"])
     if "live_tracker" in data:
         updates["live_tracker"] = "1" if data["live_tracker"] else "0"
     if "card_enabled" in data:

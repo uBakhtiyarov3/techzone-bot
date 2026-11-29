@@ -203,6 +203,7 @@
     return `<div class="section-h"><h2>${title}</h2>${hash ? `<button data-go="${hash}">${T("seeAll")}${ico("chev")}</button>` : ""}</div>
       <div class="rail">${items.map(card).join("")}</div>`;
   }
+  const feeText = (fee) => (fee ? money(fee) : S.boot.settings.delivery_on_receipt ? T("deliveryCod") : T("free"));
   function greet() {
     const h = new Date().getHours();
     return T(h < 11 ? "hiMorning" : h < 18 ? "hiDay" : "hiEvening");
@@ -527,11 +528,12 @@
       if (!q || !el) return;
       el.innerHTML = `<div class="sum-row"><span>${T("items")}</span><b>${money(q.subtotal)}</b></div>
         ${q.discount ? `<div class="sum-row"><span>${T("discount")} (${esc(q.promo_code)})</span><b>−${money(q.discount)}</b></div>` : ""}
-        ${co.type === "delivery" ? `<div class="sum-row"><span>${T("deliveryFee")}${q.region ? ` · ${esc(q.region.eta)}` : ""}</span><b>${q.region ? (q.delivery_fee ? money(q.delivery_fee) : T("free")) : "—"}</b></div>` : ""}
+        ${co.type === "delivery" ? `<div class="sum-row"><span>${T("deliveryFee")}${q.region ? ` · ${esc(q.region.eta)}` : ""}</span><b>${q.region ? feeText(q.delivery_fee) : "—"}</b></div>` : ""}
+        ${co.type === "delivery" && S.boot.settings.delivery_on_receipt ? `<p class="muted" style="font-size:12.5px;margin:6px 0 0">🚚 ${T("deliveryCodHint")}</p>` : ""}
         <div class="sum-row total"><span>${T("total")}</span><b>${money(q.total)}</b></div>`;
       document.getElementById("pay-total").textContent = money(q.total);
       const sub = document.getElementById("rg-sub");
-      if (sub && q.region) sub.textContent = `${q.delivery_fee ? money(q.delivery_fee) : T("free")} · ${q.region.eta}`;
+      if (sub && q.region) sub.textContent = S.boot.settings.delivery_on_receipt ? q.region.eta : `${feeText(q.delivery_fee)} · ${q.region.eta}`;
       const pm = document.getElementById("promo-msg");
       pm.innerHTML = co.promoErr ? `<p class="err-msg">${esc(co.promoErr)}</p>` : q.promo_code ? `<p class="ok-msg">✓ ${esc(q.promo_code)} — ${esc(q.promo_label)}</p>` : "";
     };
@@ -572,8 +574,9 @@
       }));
       const on = (name, fn) => { const el = view.querySelector(`[data-act="${name}"]`); el && el.addEventListener("click", fn); };
       on("region", () => openSheet(`<h3>${T("region")}</h3><div class="opt-list">${S.boot.regions.map((x) => `<button data-rg="${x.id}" class="${x.id === co.region ? "on" : ""}">
-          <span>${esc(x.name)}<br><small>${T("eta")}: ${esc(x.eta)}</small></span><span>${x.fee ? money(x.fee) : T("free")}</span></button>`).join("")}</div>
-          ${S.boot.regions[0] && S.boot.regions[0].free_from ? `<p class="muted" style="font-size:13px;margin-top:12px">${T("freeFrom", { sum: money(S.boot.regions[0].free_from) })}</p>` : ""}`, (el) => {
+          <span>${esc(x.name)}<br><small>${T("eta")}: ${esc(x.eta)}</small></span>${S.boot.settings.delivery_on_receipt ? "" : `<span>${x.fee ? money(x.fee) : T("free")}</span>`}</button>`).join("")}</div>
+          ${S.boot.settings.delivery_on_receipt ? `<p class="muted" style="font-size:13px;margin-top:12px">🚚 ${T("deliveryCodHint")}</p>` : ""}
+          ${!S.boot.settings.delivery_on_receipt && S.boot.regions[0] && S.boot.regions[0].free_from ? `<p class="muted" style="font-size:13px;margin-top:12px">${T("freeFrom", { sum: money(S.boot.regions[0].free_from) })}</p>` : ""}`, (el) => {
         el.querySelectorAll("[data-rg]").forEach((b) => b.addEventListener("click", () => { co.region = +b.dataset.rg; save(); closeSheet(); draw(); quote(); }));
       }));
       on("promo", () => {
@@ -708,7 +711,7 @@
         <div class="card-box glass"><h3>${ico("box")}${T("items")}</h3>
           ${o.items.map((i) => `<div class="oi"><img src="${esc(img(i.image))}" alt=""><div class="t"><b>${esc(i.name)}</b><small>${i.variant ? esc(i.variant) + " · " : ""}×${i.qty}</small></div><b>${money(i.price * i.qty)}</b></div>`).join("")}
           <div style="margin-top:10px">${o.discount ? `<div class="sum-row"><span>${T("discount")} (${esc(o.promo_code)})</span><b>−${money(o.discount)}</b></div>` : ""}
-          ${o.order_type === "delivery" ? `<div class="sum-row"><span>${T("deliveryFee")}</span><b>${o.delivery_fee ? money(o.delivery_fee) : T("free")}</b></div>` : ""}
+          ${o.order_type === "delivery" ? `<div class="sum-row"><span>${T("deliveryFee")}</span><b>${feeText(o.delivery_fee)}</b></div>` : ""}
           <div class="sum-row total"><span>${T("total")}</span><b>${money(o.total)}</b></div></div>
           <p class="muted" style="font-size:13px;margin:10px 0 0">${o.order_type === "delivery" ? `📍 ${esc(o.region)}, ${esc(o.address)}` : `🏬 ${T("pickupFrom")}${S.boot.settings.shop_address ? ": " + esc(S.boot.settings.shop_address) : ""}`}</p></div>
         ${o.status === "delivered" && o.items.some((i) => i.warranty_months) ? `<div class="warranty glass"><h3 style="margin:0 0 10px;font:600 16px var(--display);display:flex;gap:8px;align-items:center">${ico("shield")}${T("warrantyCard")}</h3>

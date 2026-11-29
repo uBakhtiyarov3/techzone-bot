@@ -381,7 +381,8 @@ DEFAULT_SETTINGS = {
     "card_number": "",
     "card_holder": "",
     "card_bank": "",
-    "live_tracker": "1",            # 1 — buyurtma holati jonli widgetda (Bot API 10.4, beta)
+    "live_tracker": "1",
+    "delivery_on_receipt": "1",     # 1 — yetkazish narxini mijoz BTS/taksiga o'zi to'laydi (do'kon olmaydi)            # 1 — buyurtma holati jonli widgetda (Bot API 10.4, beta)
     "return_days": "14",            # yetkazilgandan keyin necha kun ichida qaytarish mumkin (0 — o'chirilgan)
 }
 
@@ -408,9 +409,10 @@ async def init_db(path: str, seed_demo: bool = True) -> None:
     await seed.seed_regions()
     if seed_demo:
         await seed.seed_demo_catalog()
-    from . import inventory
+    from . import inventory, regions
 
-    await inventory.sync_all_batches()  # eski bazalar: mavjud qoldiq bitta "boshlang'ich" partiya bo'ladi
+    await inventory.sync_all_batches()
+    regions.ON_RECEIPT = (await get_setting("delivery_on_receipt")) == "1"  # eski bazalar: mavjud qoldiq bitta "boshlang'ich" partiya bo'ladi
     await reload_texts()
 
 
